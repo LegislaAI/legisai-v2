@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getAuthToken } from "@/lib/auth";
 
 const MAX_CHARS = 200_000; // ~30k tokens para contexto seguro no Gemini Flash
+const OPENROUTER_MODEL =
+  process.env.OPENROUTER_SESSION_SUMMARY_MODEL || "google/gemini-2.5-flash";
 
 /**
  * Prompt do relatório de sessão (Visão geral IA — Markdown).
@@ -191,7 +193,7 @@ export async function POST(req: Request) {
           "X-Title": "LegisAI Resumo de Sessão",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.0-flash-001",
+          model: OPENROUTER_MODEL,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
@@ -205,9 +207,18 @@ export async function POST(req: Request) {
 
     if (!response.ok) {
       const errText = await response.text();
-      console.error("Session summary OpenRouter error:", errText);
+      console.error("Session summary OpenRouter error", {
+        status: response.status,
+        model: OPENROUTER_MODEL,
+        body: errText.slice(0, 2_000),
+      });
       return NextResponse.json(
-        { error: "Falha ao gerar resumo" },
+        {
+          error:
+            process.env.NODE_ENV === "production"
+              ? "Falha ao gerar resumo"
+              : `Falha ao gerar resumo (OpenRouter HTTP ${response.status})`,
+        },
         { status: 502 }
       );
     }
