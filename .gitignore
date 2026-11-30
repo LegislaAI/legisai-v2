@@ -44,3 +44,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Segredos: nunca versionar (arquivos de exemplo continuam liberados)
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+*.pfx
+*.p12
+*-firebase-adminsdk-*.json
